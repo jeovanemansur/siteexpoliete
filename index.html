@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFTM Unidade Remota Perdizes</title>
+  <style>
+    :root {
+      --green: #00512f;
+      --green-dark: #003722;
+      --green-2: #0a6b3c;
+      --green-3: #14a65a;
+      --red: #e30613;
+      --cream: #f8f5ec;
+      --white: #ffffff;
+      --ink: #102015;
+      --muted: #dce9df;
+      --card: rgba(255,255,255,.94);
+      --shadow: 0 28px 80px rgba(0,0,0,.23);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--green-dark);
+      color: var(--white);
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(20,166,90,.35), transparent 28%),
+        radial-gradient(circle at 88% 8%, rgba(227,6,19,.20), transparent 20%),
+        linear-gradient(135deg, #002b1c 0%, #00512f 52%, #073e2b 100%);
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      padding: clamp(10px, 1.25vw, 20px);
+      display: grid;
+      grid-template-rows: minmax(52px, 8.4vh) 1fr minmax(24px, 4.2vh);
+      gap: clamp(8px, 1vw, 14px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 0;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.2vw, 18px);
+      height: 100%;
+      min-width: 0;
+    }
+
+    .brand img {
+      height: min(76px, 9vh);
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.18));
+    }
+
+    .brand-text { line-height: 1.02; white-space: nowrap; }
+
+    .brand-text strong {
+      display: block;
+      font-size: clamp(20px, 2.05vw, 34px);
+      letter-spacing: -.04em;
+      font-weight: 950;
+    }
+
+    .brand-text span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: clamp(13px, 1.05vw, 18px);
+      font-weight: 750;
+    }
+
+    .insta-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.23);
+      color: #fff;
+      font-size: clamp(14px, 1.15vw, 19px);
+      font-weight: 950;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    }
+
+    .insta-icon {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 auto;
+      display: block;
+      color: #fff;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,.18));
+    }
+
+    .instagram-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      color: var(--green);
+      font-weight: 950;
+      letter-spacing: -.02em;
+    }
+
+    .instagram-line .insta-icon {
+      color: var(--green);
+      width: 22px;
+      height: 22px;
+      filter: none;
+    }
+
+    .slides {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      border-radius: clamp(18px, 2vw, 30px);
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.28);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(1.4%);
+      transition: opacity .85s ease, transform .85s ease;
+      display: grid;
+      grid-template-columns: minmax(390px, 42%) 1fr;
+      min-height: 0;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .text-panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(16px, 2.25vw, 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(248,245,236,.98) 58%, rgba(232,244,235,.98) 100%);
+      border-right: 6px solid var(--green);
+      isolation: isolate;
+    }
+
+    .text-panel::before {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      right: -135px;
+      top: -115px;
+      background: radial-gradient(circle, rgba(20,166,90,.16), transparent 68%);
+      z-index: -1;
+    }
+
+    .text-panel::after {
+      content: "";
+      position: absolute;
+      left: -80px;
+      bottom: -90px;
+      width: 240px;
+      height: 240px;
+      border: 34px solid rgba(0,81,47,.06);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .text-panel.dark {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(20,166,90,.22), transparent 32%),
+        linear-gradient(135deg, #003722 0%, #00512f 100%);
+      color: #fff;
+      border-right-color: #ffffff;
+    }
+
+    .text-panel.dark .eyebrow {
+      color: #fff;
+      background: rgba(255,255,255,.13);
+      border-color: rgba(255,255,255,.20);
+    }
+
+    .text-panel.dark h2,
+    .text-panel.dark h1,
+    .text-panel.dark .lead,
+    .text-panel.dark .lead.small { color: #fff; }
+
+    .text-panel.dark .watermark { color: rgba(255,255,255,.06); }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 9px;
+      color: var(--green);
+      background: rgba(0,81,47,.08);
+      border: 1px solid rgba(0,81,47,.13);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: clamp(11px, .85vw, 14px);
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: clamp(10px, 1.5vh, 16px);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--red);
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    h1, h2 {
+      margin: 0;
+      letter-spacing: -.055em;
+      line-height: .95;
+      color: var(--green);
+      font-weight: 950;
+    }
+
+    h1 { font-size: clamp(38px, 4.85vw, 72px); }
+    h2 { font-size: clamp(32px, 4vw, 60px); }
+
+    .lead {
+      margin: clamp(12px, 1.6vh, 18px) 0 0;
+      color: #31463a;
+      font-size: clamp(17px, 1.45vw, 25px);
+      line-height: 1.15;
+      font-weight: 780;
+      max-width: 720px;
+    }
+
+    .lead.small {
+      font-size: clamp(14px, 1.08vw, 19px);
+      line-height: 1.23;
+    }
+
+    .highlight {
+      margin-top: clamp(14px, 2vh, 22px);
+      display: grid;
+      gap: clamp(8px, .9vw, 12px);
+    }
+
+    .bullet {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(8px, .9vw, 12px) clamp(10px, 1vw, 14px);
+      border-radius: 14px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 10px 24px rgba(0,0,0,.055);
+      font-size: clamp(15px, 1.25vw, 21px);
+      line-height: 1.08;
+      font-weight: 850;
+      color: #173322;
+      border: 1px solid rgba(0,81,47,.08);
+    }
+
+    .text-panel.dark .bullet {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.18);
+      box-shadow: none;
+    }
+
+    .bullet::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex: 0 0 auto;
+      background: var(--green-3);
+    }
+
+    .photo-panel {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #082c1d;
+      overflow: hidden;
+    }
+
+    .photo-panel img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 1s ease, transform 7s linear;
+    }
+
+    .photo-panel img.active {
+      opacity: 1;
+      transform: scale(1.075);
+    }
+
+    .photo-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.03) 36%, rgba(0,0,0,.22));
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: clamp(14px, 1.6vw, 24px);
+      bottom: clamp(14px, 1.6vw, 24px);
+      z-index: 2;
+      background: rgba(0,81,47,.88);
+      color: white;
+      border: 1px solid rgba(255,255,255,.20);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: clamp(13px, .95vw, 17px);
+      font-weight: 850;
+      max-width: 82%;
+      box-shadow: 0 12px 30px rgba(0,0,0,.24);
+    }
+
+    .course-list {
+      margin-top: clamp(13px, 1.8vh, 20px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(8px, .85vw, 12px);
+    }
+
+    .course-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      gap: 10px;
+      background: rgba(255,255,255,.88);
+      border-radius: 16px;
+      padding: clamp(10px, 1vw, 14px);
+      border: 1px solid rgba(0,81,47,.10);
+      box-shadow: 0 10px 24px rgba(0,0,0,.055);
+      min-height: 0;
+    }
+
+    .course-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(0,81,47,.10);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 950;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .course-card b {
+      display: block;
+      color: var(--green);
+      font-size: clamp(17px, 1.45vw, 23px);
+      line-height: .98;
+      letter-spacing: -.03em;
+    }
+
+    .course-card span {
+      display: block;
+      margin-top: 4px;
+      color: #4d6558;
+      font-size: clamp(12px, .98vw, 16px);
+      font-weight: 730;
+      line-height: 1.12;
+    }
+
+    .launch-card {
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 18px;
+      padding: clamp(12px, 1.25vw, 18px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    }
+
+    .launch-card + .launch-card { margin-top: 10px; }
+
+    .launch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--green);
+      font-size: clamp(11px, .85vw, 14px);
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 9px;
+    }
+
+    .launch-badge::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--red);
+    }
+
+    .launch-card b {
+      display: block;
+      font-size: clamp(24px, 2.25vw, 36px);
+      line-height: .96;
+      letter-spacing: -.04em;
+      color: #fff;
+      font-weight: 950;
+    }
+
+    .launch-card span {
+      display: block;
+      margin-top: 7px;
+      color: rgba(255,255,255,.84);
+      font-size: clamp(14px, 1.1vw, 18px);
+      line-height: 1.15;
+      font-weight: 760;
+    }
+
+    .watermark {
+      position: absolute;
+      right: -2.8vw;
+      bottom: -2.8vh;
+      font-size: clamp(82px, 12.5vw, 180px);
+      font-weight: 950;
+      color: rgba(0,81,47,.055);
+      letter-spacing: -.08em;
+      line-height: .8;
+      pointer-events: none;
+      user-select: none;
+      z-index: -1;
+    }
+
+    .qr-card {
+      margin-top: clamp(16px, 2.2vh, 24px);
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.5vw, 22px);
+      padding: clamp(12px, 1.2vw, 18px);
+      background: rgba(255,255,255,.90);
+      border-radius: 22px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.08);
+      border: 2px solid rgba(0,81,47,.12);
+    }
+
+    .qr-card img {
+      width: clamp(100px, 9.5vw, 140px);
+      height: clamp(100px, 9.5vw, 140px);
+      border-radius: 14px;
+      flex: 0 0 auto;
+    }
+
+    .qr-card .qr-title {
+      color: var(--green);
+      font-weight: 950;
+      font-size: clamp(24px, 2.25vw, 36px);
+      line-height: .96;
+      letter-spacing: -.045em;
+    }
+
+    .qr-card .qr-sub {
+      margin-top: 7px;
+      color: #324d3d;
+      font-size: clamp(14px, 1.08vw, 18px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .footerbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+      font-size: clamp(12px, .9vw, 16px);
+      color: var(--muted);
+      font-weight: 760;
+      padding: 0 4px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+      min-width: 140px;
+    }
+
+    .dot {
+      width: clamp(24px, 2.7vw, 42px);
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.26);
+      overflow: hidden;
+    }
+
+    .dot span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: #fff;
+    }
+
+    .dot.active span { animation: fill 9s linear forwards; }
+    @keyframes fill { from { width: 0%; } to { width: 100%; } }
+
+    .hide-cursor { cursor: none; }
+
+    .courses-panel {
+      justify-content: center;
+    }
+
+    .courses-panel h2 {
+      font-size: clamp(32px, 3.7vw, 58px);
+    }
+
+    .course-list-fit {
+      gap: clamp(7px, .75vw, 10px);
+    }
+
+    .course-list-fit .course-card {
+      padding: clamp(8px, .78vw, 12px);
+      border-radius: 14px;
+      align-items: center;
+    }
+
+    .course-list-fit .course-card b {
+      font-size: clamp(16px, 1.28vw, 21px);
+      line-height: 1;
+    }
+
+    .course-list-fit .course-card span {
+      font-size: clamp(11px, .87vw, 14px);
+      line-height: 1.08;
+    }
+
+    .launch-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(7px, .75vw, 10px);
+      min-height: 0;
+    }
+
+    .launch-mini {
+      min-width: 0;
+      background: linear-gradient(135deg, rgba(0,81,47,.96), rgba(10,107,60,.94));
+      color: #fff;
+      border-radius: 14px;
+      padding: clamp(9px, .82vw, 12px);
+      border: 1px solid rgba(255,255,255,.20);
+      box-shadow: 0 12px 24px rgba(0,81,47,.16);
+    }
+
+    .launch-mini small {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(9px, .72vw, 12px);
+      line-height: 1;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: rgba(255,255,255,.85);
+    }
+
+    .launch-mini small::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--red);
+      display: inline-block;
+    }
+
+    .launch-mini b {
+      display: block;
+      margin-top: 6px;
+      font-size: clamp(15px, 1.12vw, 19px);
+      line-height: .98;
+      letter-spacing: -.035em;
+      font-weight: 950;
+    }
+
+    @media (max-width: 1100px), (max-height: 680px) {
+      .stage { padding: 10px; gap: 8px; grid-template-rows: 64px 1fr 28px; }
+      .brand img { height: 58px; }
+      .brand-text strong { font-size: 24px; }
+      .brand-text span { font-size: 13px; }
+      .insta-pill { font-size: 13px; padding: 7px 10px; }
+      .slide { grid-template-columns: minmax(360px, 45%) 1fr; }
+      .text-panel { padding: 22px; border-right-width: 6px; }
+      h1 { font-size: 48px; }
+      h2 { font-size: 39px; }
+      .lead { font-size: 19px; }
+      .lead.small { font-size: 15px; }
+      .eyebrow { font-size: 10px; margin-bottom: 9px; padding: 6px 9px; }
+      .bullet { font-size: 14px; padding: 8px 10px; border-radius: 12px; }
+      .course-list { gap: 6px; margin-top: 8px; }
+      .course-card { padding: 7px 8px; border-radius: 12px; gap: 7px; }
+      .course-icon { width: 25px; height: 25px; font-size: 13px; border-radius: 8px; }
+      .course-card b { font-size: 16px; }
+      .course-card span { font-size: 11px; line-height: 1.05; }
+      .launch-mini-grid { gap: 6px; }
+      .launch-mini { padding: 8px; border-radius: 12px; }
+      .launch-mini b { font-size: 14px; }
+      .launch-mini small { font-size: 9px; }
+      .launch-card { padding: 10px 12px; border-radius: 14px; }
+      .launch-card b { font-size: 23px; }
+      .launch-card span { font-size: 13px; }
+      .qr-card img { width: 96px; height: 96px; }
+      .qr-card .qr-title { font-size: 25px; }
+      .qr-card .qr-sub { font-size: 13px; }
+      .photo-caption { font-size: 13px; padding: 8px 10px; }
+    }
+  
+
+    @media (max-width: 760px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow: auto;
+      }
+
+      body {
+        background: linear-gradient(145deg, #002b1c 0%, #00512f 70%, #073e2b 100%);
+      }
+
+      .stage {
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding: 12px;
+        display: grid;
+        grid-template-rows: auto auto auto;
+        gap: 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .brand {
+        width: 100%;
+        height: auto;
+        align-items: center;
+      }
+
+      .brand img { height: 58px; max-width: 46%; }
+      .brand-text { white-space: normal; }
+      .brand-text strong { font-size: 22px; line-height: 1; }
+      .brand-text span { font-size: 13px; line-height: 1.15; }
+      .insta-pill { width: fit-content; font-size: 14px; padding: 8px 12px; }
+
+      .slides {
+        height: auto;
+        min-height: 0;
+        border-radius: 20px;
+      }
+
+      .slide {
+        position: relative;
+        inset: auto;
+        display: none;
+        grid-template-columns: 1fr;
+        min-height: auto;
+        transform: none;
+      }
+
+      .slide.active {
+        display: grid;
+        opacity: 1;
+        transform: none;
+      }
+
+      .text-panel,
+      .text-panel.dark {
+        padding: 22px;
+        border-right: 0;
+        border-bottom: 6px solid var(--green);
+        min-height: auto;
+      }
+
+      .text-panel.dark { border-bottom-color: #fff; }
+
+      h1 { font-size: 40px; }
+      h2, .courses-panel h2 { font-size: 34px; }
+      .lead, .lead.small { font-size: 16px; line-height: 1.22; }
+      .eyebrow { font-size: 10px; }
+      .bullet { font-size: 14px; padding: 9px 10px; }
+      .course-list { gap: 8px; }
+      .course-card { padding: 10px; }
+      .course-card b,
+      .course-list-fit .course-card b { font-size: 17px; }
+      .course-card span,
+      .course-list-fit .course-card span { font-size: 12px; }
+      .launch-mini-grid { grid-template-columns: 1fr; }
+      .launch-card b { font-size: 26px; }
+      .launch-card span { font-size: 14px; }
+
+      .photo-panel {
+        min-height: 58vh;
+      }
+
+      .photo-caption {
+        font-size: 12px;
+        max-width: calc(100% - 24px);
+        left: 12px;
+        bottom: 12px;
+      }
+
+      .qr-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .qr-card img { width: 90px; height: 90px; }
+      .qr-card .qr-title { font-size: 24px; }
+      .qr-card .qr-sub { font-size: 13px; }
+
+      .footerbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .dots { order: -1; }
+      .dot { width: 28px; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/logo_iftm_perdizes.png" alt="Logomarca IFTM Unidade Remota Perdizes" />
+        <div class="brand-text">
+          <strong>IFTM em Perdizes</strong>
+          <span>Unidade Remota • Campus Patrocínio</span>
+        </div>
+      </div>
+      <div class="insta-pill"><svg class="insta-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"></circle></svg>@poloiftmperdizes</div>
+    </header>
+
+    <section class="slides" aria-label="Apresentação da Unidade Remota IFTM Perdizes">
+      <article class="slide active">
+        <div class="text-panel">
+          <div class="eyebrow">Educação pública, gratuita e de qualidade</div>
+          <h1>Unidade Remota Perdizes</h1>
+          <p class="lead">Formação técnica, cursos de curta duração e oportunidades de aprendizagem para a comunidade.</p>
+          <div class="highlight">
+            <div class="bullet">Conhecimento ligado à realidade do território</div>
+            <div class="bullet">Aulas, projetos, prática e vivência profissional</div>
+            <div class="bullet">IFTM mais perto dos estudantes de Perdizes</div>
+          </div>
+        </div>
+        <div class="photo-panel" data-caption="Estudantes, professores e comunidade em atividades da unidade."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel courses-panel">
+          <div class="eyebrow">Cursos e oportunidades</div>
+          <h2>Escolha seu próximo passo</h2>
+          <p class="lead small">Formações para quem quer aprender, se qualificar e ampliar oportunidades.</p>
+          <div class="course-list course-list-fit">
+            <div class="course-card"><div class="course-icon">A</div><div><b>Técnico em Agronegócio</b><span>Formação conectada ao campo, à gestão e à produção.</span></div></div>
+            <div class="course-card"><div class="course-icon">I</div><div><b>Inglês no CENID</b><span>Aprendizagem de língua inglesa para ampliar comunicação e oportunidades.</span></div></div>
+            <div class="course-card"><div class="course-icon">F</div><div><b>Cursos FIC de curta duração</b><span>Qualificação rápida, prática e ligada às demandas da comunidade.</span></div></div>
+            <div class="launch-mini-grid">
+              <div class="launch-mini"><small>2º semestre</small><b>Operador de Irrigação</b></div>
+              <div class="launch-mini"><small>2º semestre</small><b>Programador Web</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="photo-panel" data-caption="Projetos, maquetes, laboratório, campo e atividades formativas."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel dark">
+          <div class="eyebrow">Lançamentos • 2º semestre</div>
+          <h2>Novas oportunidades chegando</h2>
+          <p class="lead small">Cursos FIC pensados para formação prática, rápida e alinhada ao mercado.</p>
+          <div class="highlight">
+            <div class="launch-card">
+              <div class="launch-badge">Em breve</div>
+              <b>Operador de Irrigação</b>
+              <span>Qualificação voltada ao uso da irrigação, manejo, prática no campo e apoio à produção.</span>
+            </div>
+            <div class="launch-card">
+              <div class="launch-badge">Em breve</div>
+              <b>Programador Web</b>
+              <span>Formação para iniciar no desenvolvimento de sites, tecnologia e soluções digitais.</span>
+            </div>
+          </div>
+          <div class="watermark">FIC</div>
+        </div>
+        <div class="photo-panel" data-caption="Novas turmas e cursos de curta duração para a comunidade."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel">
+          <div class="eyebrow">Curso Técnico</div>
+          <h2>Técnico em Agronegócio</h2>
+          <p class="lead small">Uma formação para entender melhor a produção, a gestão rural e os desafios do agro moderno.</p>
+          <div class="highlight">
+            <div class="bullet">Gestão, custos, produção e comercialização</div>
+            <div class="bullet">Projetos práticos e trabalhos aplicados</div>
+            <div class="bullet">Conexão com o campo e a realidade regional</div>
+          </div>
+          <div class="watermark">AGRO</div>
+        </div>
+        <div class="photo-panel" data-caption="Aprendizagem ligada ao agronegócio, ao campo e à prática."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel">
+          <div class="eyebrow">Línguas e oportunidades</div>
+          <h2>Inglês no CENID</h2>
+          <p class="lead small">O CENID aproxima os estudantes de uma formação que amplia comunicação, repertório e possibilidades futuras.</p>
+          <div class="highlight">
+            <div class="bullet">Aprendizagem gradual e acessível</div>
+            <div class="bullet">Mais autonomia para estudar e se comunicar</div>
+            <div class="bullet">Formação que acompanha o estudante além da sala de aula</div>
+          </div>
+          <div class="watermark">CENID</div>
+        </div>
+        <div class="photo-panel" data-caption="Aulas, encontros e experiências educacionais na unidade."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel">
+          <div class="eyebrow">Vivência estudantil</div>
+          <h2>Aprender também é participar</h2>
+          <p class="lead small">A unidade é feita de pessoas, projetos, aulas, visitas, eventos e ações que aproximam conhecimento da vida real.</p>
+          <div class="highlight">
+            <div class="bullet">Projetos e apresentações dos estudantes</div>
+            <div class="bullet">Aulas em laboratório e atividades externas</div>
+            <div class="bullet">Integração com a comunidade de Perdizes</div>
+          </div>
+        </div>
+        <div class="photo-panel" data-caption="Momentos de integração, projetos e ações da comunidade acadêmica."></div>
+      </article>
+
+      <article class="slide">
+        <div class="text-panel">
+          <div class="eyebrow">Saiba mais</div>
+          <h2>Procure nossa equipe</h2>
+          <p class="lead small">Quer conhecer os cursos, editais e próximas oportunidades? Fale com a equipe no estande e acompanhe o Instagram.</p>
+          <div class="qr-card">
+            <img src="assets/qrcode_instagram_poloiftmperdizes.png" alt="QR Code do Instagram @poloiftmperdizes" />
+            <div>
+              <div class="qr-title">Siga no Instagram</div>
+              <div class="qr-sub"><span class="instagram-line"><svg class="insta-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"></circle></svg>@poloiftmperdizes</span><br>Notícias, cursos, editais e atividades da unidade.</div>
+            </div>
+          </div>
+        </div>
+        <div class="photo-panel" data-caption="IFTM Unidade Remota Perdizes: educação pública mais perto de você."></div>
+      </article>
+    </section>
+
+    <footer class="footerbar">
+      <div>IFTM Unidade Remota Perdizes • Campus Patrocínio</div>
+      <div class="dots" aria-hidden="true"></div>
+      <div>F11 para tela cheia</div>
+    </footer>
+  </main>
+
+  <script>
+    const photoSources = ["assets/fotos/foto01.jpg","assets/fotos/foto02.jpg","assets/fotos/foto03.jpg","assets/fotos/foto04.jpg","assets/fotos/foto05.jpg","assets/fotos/foto06.jpg","assets/fotos/foto07.jpg","assets/fotos/foto08.jpg","assets/fotos/foto09.jpg","assets/fotos/foto10.jpg","assets/fotos/foto11.jpg","assets/fotos/foto12.jpg"];
+    const panels = Array.from(document.querySelectorAll('.photo-panel'));
+
+    panels.forEach((panel, panelIndex) => {
+      const imgA = document.createElement('img');
+      const imgB = document.createElement('img');
+      imgA.alt = 'Foto da Unidade Remota IFTM Perdizes';
+      imgB.alt = 'Foto da Unidade Remota IFTM Perdizes';
+      panel.appendChild(imgA);
+      panel.appendChild(imgB);
+      const caption = document.createElement('div');
+      caption.className = 'photo-caption';
+      caption.textContent = panel.getAttribute('data-caption') || 'IFTM Unidade Remota Perdizes';
+      panel.appendChild(caption);
+      panel.dataset.activeImg = '0';
+      panel.dataset.photoIndex = String(panelIndex % photoSources.length);
+      imgA.src = photoSources[panelIndex % photoSources.length];
+      imgA.classList.add('active');
+    });
+
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = document.querySelector('.dots');
+    slides.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.innerHTML = '<span></span>';
+      dots.appendChild(dot);
+    });
+    const dotItems = Array.from(document.querySelectorAll('.dot'));
+
+    let currentSlide = 0;
+    let globalPhotoIndex = 0;
+    const slideDuration = 9000;
+    const photoDuration = 4300;
+
+    function showSlide(next) {
+      slides[currentSlide].classList.remove('active');
+      dotItems[currentSlide].classList.remove('active');
+      currentSlide = (next + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      dotItems[currentSlide].classList.add('active');
+      const bar = dotItems[currentSlide].querySelector('span');
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+    }
+
+    function changePanelPhoto(panel) {
+      const imgs = panel.querySelectorAll('img');
+      const active = panel.dataset.activeImg === '0' ? 0 : 1;
+      const next = active === 0 ? 1 : 0;
+      globalPhotoIndex = (globalPhotoIndex + 1) % photoSources.length;
+      imgs[next].src = photoSources[globalPhotoIndex];
+      imgs[active].classList.remove('active');
+      imgs[next].classList.add('active');
+      panel.dataset.activeImg = String(next);
+    }
+
+    setInterval(() => showSlide(currentSlide + 1), slideDuration);
+    setInterval(() => {
+      panels.forEach((panel, i) => {
+        if (slides[i] && slides[i].classList.contains('active')) changePanelPhoto(panel);
+      });
+    }, photoDuration);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+    });
+
+    let cursorTimer;
+    function resetCursor() {
+      document.body.classList.remove('hide-cursor');
+      clearTimeout(cursorTimer);
+      cursorTimer = setTimeout(() => document.body.classList.add('hide-cursor'), 2500);
+    }
+    window.addEventListener('mousemove', resetCursor);
+    resetCursor();
+  </script>
+</body>
+</html>

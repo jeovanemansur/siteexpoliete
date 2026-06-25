@@ -1,0 +1,13 @@
+SITE IFTM UNIDADE REMOTA PERDIZES - V4
+
+Como usar no estande:
+1. Extraia a pasta do ZIP.
+2. Abra o arquivo index.html no navegador.
+3. Pressione F11 para deixar em tela cheia no notebook.
+
+Esta versão foi ajustada para tela de notebook e também é responsiva para celular, caso seja hospedada na internet.
+
+Instagram usado na página e no QR Code: @poloiftmperdizes
+
+Para trocar fotos:
+Abra a pasta assets/fotos e substitua as imagens mantendo os nomes foto01.jpg, foto02.jpg etc.
